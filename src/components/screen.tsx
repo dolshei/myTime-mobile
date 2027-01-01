@@ -1,10 +1,14 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, spacing } from '@/constants/theme';
 
 type Props = { title: string; eyebrow?: string; action?: ReactNode; children?: ReactNode };
+
+/** 입력칸 아래에 나타나는 저장 버튼까지 키보드 위로 보이게 하는 높이. */
+const BELOW_INPUT = 96;
 
 export function Screen({ title, eyebrow, action, children }: Props) {
   return (
@@ -18,7 +22,12 @@ export function Screen({ title, eyebrow, action, children }: Props) {
         </View>
         {action}
       </View>
-      <ScrollView contentContainerStyle={styles.body}>{children}</ScrollView>
+      <KeyboardAwareScrollView
+        bottomOffset={BELOW_INPUT}
+        contentContainerStyle={styles.body}
+        keyboardShouldPersistTaps="handled">
+        {children}
+      </KeyboardAwareScrollView>
     </SafeAreaView>
   );
 }

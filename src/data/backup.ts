@@ -76,6 +76,21 @@ export function backupStore(db: Db, now: () => Date) {
     }
   }
 
+  /** 실제로 넣어 본 뒤 되돌려서, 지금의 데이터를 바꾸지 않고 복원할 수 있는 백업인지 확인한다. */
+  function rehearse(backup: Backup) {
+    const undo = new Error('rehearsal');
+    try {
+      db.transaction(() => {
+        replaceAll(backup);
+        throw undo;
+      });
+    } catch (error) {
+      if (error !== undo) {
+        throw error;
+      }
+    }
+  }
+
   return {
     createBackup: () => db.transaction(dump),
 
@@ -87,7 +102,9 @@ export function backupStore(db: Db, now: () => Date) {
 
     /** 복원하기 전에 보여줄 내용. 백업 파일이 아니면 오류를 낸다. */
     readBackup(text: string): BackupSummary {
-      const { createdAt, data } = parse(text);
+      const backup = parse(text);
+      rehearse(backup);
+      const { createdAt, data } = backup;
       return {
         createdAt,
         todos: data.todo.length,
