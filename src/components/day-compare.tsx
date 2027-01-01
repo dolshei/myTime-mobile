@@ -3,8 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { recordColor, todoColor } from '@/components/category-choices';
 import { colors, radius } from '@/constants/theme';
-import type { Category } from '@/lib/api';
-import { checkOf, visibleRange, type Block, type DayPlan, type DoRecord, type Fixed, type Period, type Sleep, type Status } from '@/lib/plan';
+import { checkOf, visibleRange, type Block, type Category, type DayPlan, type DoRecord, type Fixed, type Period, type Sleep, type Status } from '@/lib/plan';
 import { formatTime, fromOffset } from '@/lib/planner-day';
 import { intersect } from '@/lib/report';
 import { freeRanges } from '@/lib/week';

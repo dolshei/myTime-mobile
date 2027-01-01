@@ -16,7 +16,7 @@ export const colors = {
 /** 영역에 쓸 수 있는 색. 고정(노란색), 가용(붉은색), 수면(회색)과 헷갈리는 색은 넣지 않는다. */
 export const categoryPalette = ['#A6E3D8', '#BBD6FF', '#DACDFF', '#FFC9DE', '#CDE8B0', '#B5E3F5', '#E6D3BE', '#C6CCF2'];
 
-/** 회원 가입 때 만들어지는 기본 영역. 서버의 기본값과 같아야 한다. */
+/** 처음 시작할 때 만들어지는 기본 영역. */
 export const defaultCategories = [
   { name: '체력', color: '#A6E3D8' },
   { name: '배움', color: '#BBD6FF' },

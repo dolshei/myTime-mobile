@@ -5,7 +5,7 @@ import { Button } from '@/components/button';
 import { ErrorText } from '@/components/error-text';
 import { Section } from '@/components/section';
 import { colors, radius } from '@/constants/theme';
-import { api } from '@/lib/api';
+import { store } from '@/data/store';
 import type { Period, Reflection } from '@/lib/plan';
 import { useRefreshPlan } from '@/lib/queries';
 import { useSubmit } from '@/lib/use-submit';
@@ -22,7 +22,7 @@ export function ReflectionField({ title, placeholder, week, period, startDate }:
 
   const save = () =>
     submit(async () => {
-      await api('PUT', '/api/reflections', { period, startDate, content });
+      store().reflect(period, startDate, content);
       await refreshPlan();
       setDraft(null);
     });

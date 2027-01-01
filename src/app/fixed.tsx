@@ -9,7 +9,7 @@ import { LoadState } from '@/components/load-state';
 import { Section } from '@/components/section';
 import { TextField } from '@/components/text-field';
 import { TimeRangePicker } from '@/components/time-range-picker';
-import { api } from '@/lib/api';
+import { store } from '@/data/store';
 import { goBack } from '@/lib/navigation';
 import { groupFixed, type FixedGroup } from '@/lib/plan';
 import { isValidRange, toOffset } from '@/lib/planner-day';
@@ -41,9 +41,9 @@ function FixedForm({ week, group }: { week: string; group?: FixedGroup }) {
   const [date, setDate] = useState(group?.date ?? null);
   const [time, setTime] = useState(group ? { start: group.start, end: group.end } : DEFAULT_TIME);
 
-  const finish = (action: () => Promise<unknown>) =>
+  const finish = (action: () => unknown) =>
     submit(async () => {
-      await action();
+      action();
       goBack();
       await refreshPlan();
     });
@@ -62,13 +62,7 @@ function FixedForm({ week, group }: { week: string; group?: FixedGroup }) {
             disabled={!ready}
             onPress={() =>
               finish(() =>
-                api('POST', '/api/fixed-schedules', {
-                  title,
-                  ...(weekly ? { daysOfWeek: days } : { date }),
-                  startMinute: time.start,
-                  endMinute: time.end,
-                  replaceIds: group?.ids ?? [],
-                }),
+                store().saveFixed({ title, ...(weekly ? { days } : { date }), time, replaceIds: group?.ids }),
               )
             }
           />
@@ -77,7 +71,7 @@ function FixedForm({ week, group }: { week: string; group?: FixedGroup }) {
               kind="plain"
               label="고정 시간 삭제"
               disabled={busy}
-              onPress={() => finish(() => api('DELETE', `/api/fixed-schedules?ids=${group.ids.join(',')}`))}
+              onPress={() => finish(() => store().removeFixed(group.ids))}
             />
           ) : null}
         </>

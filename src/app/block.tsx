@@ -9,7 +9,7 @@ import { FormScreen } from '@/components/form-screen';
 import { LoadState } from '@/components/load-state';
 import { Section } from '@/components/section';
 import { TimeRangePicker } from '@/components/time-range-picker';
-import { api } from '@/lib/api';
+import { store } from '@/data/store';
 import { goBack } from '@/lib/navigation';
 import type { Block } from '@/lib/plan';
 import { isValidRange } from '@/lib/planner-day';
@@ -40,9 +40,9 @@ function BlockForm({ week, block }: { week: string; block: Block }) {
   const [date, setDate] = useState(block.date);
   const [time, setTime] = useState({ start: block.startMinute, end: block.endMinute });
 
-  const finish = (action: () => Promise<unknown>) =>
+  const finish = (action: () => unknown) =>
     submit(async () => {
-      await action();
+      action();
       goBack();
       await refreshPlan();
     });
@@ -59,14 +59,14 @@ function BlockForm({ week, block }: { week: string; block: Block }) {
             busy={busy}
             disabled={!isValidRange(time)}
             onPress={() =>
-              finish(() => api('PUT', `/api/plan-blocks/${block.id}`, { date, startMinute: time.start, endMinute: time.end }))
+              finish(() => store().move(block.id, date, time))
             }
           />
           <Button
             kind="plain"
             label="계획에서 빼기"
             disabled={busy}
-            onPress={() => finish(() => api('DELETE', `/api/plan-blocks/${block.id}`))}
+            onPress={() => finish(() => store().unplace(block.id))}
           />
         </>
       }>

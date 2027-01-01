@@ -1,4 +1,4 @@
-import { ApiError } from '@/lib/api';
+import { AppError } from '@/lib/app-error';
 
 /** 캘린더 목록과 일정을 읽기만 하는 가장 좁은 권한. */
 const SCOPES = [
@@ -10,7 +10,7 @@ const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
 
 async function load() {
   if (!webClientId) {
-    throw new ApiError(0, 'PROVIDER_UNAVAILABLE', 'Google 캘린더 연결은 아직 준비 중이에요.');
+    throw new AppError('PROVIDER_UNAVAILABLE', 'Google 캘린더 연결은 아직 준비 중이에요.');
   }
   // 네이티브 모듈이 없는 Expo Go에서도 앱이 열리도록 쓸 때 불러온다.
   const { GoogleSignin } = await import('@react-native-google-signin/google-signin');
@@ -39,7 +39,7 @@ export async function renewCalendarToken(expired: string): Promise<string | null
   return calendarToken();
 }
 
-/** MyTime 로그인과 별개로 Google 계정을 고르고 캘린더 권한을 받는다. 창을 닫으면 false. */
+/** Google 계정을 고르고 캘린더 권한을 받는다. 창을 닫으면 false. */
 export async function connectCalendar(): Promise<boolean> {
   const google = await load();
   await google.hasPlayServices({ showPlayServicesUpdateDialog: true });
@@ -49,7 +49,7 @@ export async function connectCalendar(): Promise<boolean> {
     return false;
   }
   if (!allowed(result.data.scopes)) {
-    throw new ApiError(0, 'CALENDAR_DENIED', '일정을 가져오려면 캘린더 보기 권한을 모두 허용해 주세요.');
+    throw new AppError('CALENDAR_DENIED', '일정을 가져오려면 캘린더 보기 권한을 모두 허용해 주세요.');
   }
   return true;
 }

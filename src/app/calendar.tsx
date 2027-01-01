@@ -11,7 +11,8 @@ import { FormScreen } from '@/components/form-screen';
 import { LoadState } from '@/components/load-state';
 import { Section } from '@/components/section';
 import { colors, radius } from '@/constants/theme';
-import { api, errorMessage } from '@/lib/api';
+import { store } from '@/data/store';
+import { errorMessage } from '@/lib/app-error';
 import { fetchCalendars, fetchEvents, importState, type GoogleCalendar } from '@/lib/calendar';
 import { useDeviceSettings } from '@/lib/device-settings';
 import { calendarToken, connectCalendar, disconnectCalendar } from '@/lib/google-account';
@@ -96,9 +97,7 @@ function Import({ week }: { week: string }) {
   const save = () =>
     submit(async () => {
       setNotice(null);
-      const { skipped } = await api<{ skipped: string[] }>('POST', '/api/fixed-schedules/import', {
-        events: chosen.map(({ externalId, title, date, start, end }) => ({ externalId, title, date, startMinute: start, endMinute: end })),
-      });
+      const skipped = store().importEvents(chosen);
       await refreshPlan();
       if (skipped.length) {
         setNotice(`시간이 겹쳐 가져오지 못했어요: ${skipped.join(', ')}`);
@@ -109,7 +108,7 @@ function Import({ week }: { week: string }) {
   const disconnect = () =>
     submit(async () => {
       await disconnectCalendar();
-      await change({ calendarIds: null });
+      change({ calendarIds: null });
       await queryClient.resetQueries({ queryKey: ['google'] });
     });
 

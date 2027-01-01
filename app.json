@@ -1,16 +1,15 @@
 {
   "expo": {
-    "name": "MyTime",
-    "slug": "mytime",
+    "name": "MyTime Mobile",
+    "slug": "mytime-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "mytime",
+    "scheme": "mytimemobile",
     "userInterfaceStyle": "light",
     "ios": {
-      "bundleIdentifier": "com.dolshei.mytime",
-      "supportsTablet": false,
-      "usesAppleSignIn": true
+      "bundleIdentifier": "com.dolshei.mytime.mobile",
+      "supportsTablet": false
     },
     "android": {
       "adaptiveIcon": {
@@ -20,7 +19,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.dolshei.mytime"
+      "package": "com.dolshei.mytime.mobile",
+      "allowBackup": true
     },
     "web": {
       "output": "single",
@@ -28,8 +28,6 @@
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store",
-      "expo-apple-authentication",
       [
         "expo-notifications",
         {

@@ -11,12 +11,12 @@ import { Section } from '@/components/section';
 import { TextField } from '@/components/text-field';
 import { TimeRangePicker } from '@/components/time-range-picker';
 import { colors } from '@/constants/theme';
-import { api, type Category, type Member } from '@/lib/api';
+import { store } from '@/data/store';
 import { goBack } from '@/lib/navigation';
-import { DEFAULT_MINUTES, planDay, rangeOf, suggestRecordTime, type DoRecord, type Week } from '@/lib/plan';
+import { DEFAULT_MINUTES, planDay, rangeOf, suggestRecordTime, type Category, type DoRecord, type Me, type Week } from '@/lib/plan';
 import { formatPlannerDate, isValidRange, offsetOf, plannerDateOf, type TimeRange } from '@/lib/planner-day';
-import { elapsedUntil } from '@/lib/report';
 import { useMe, usePlan, useRefreshPlan } from '@/lib/queries';
+import { elapsedUntil } from '@/lib/report';
 import { useSubmit } from '@/lib/use-submit';
 import { weekStartOf } from '@/lib/week';
 
@@ -38,7 +38,7 @@ export default function RecordScreen() {
   );
 }
 
-type FormProps = { me: Member; categories: Category[]; week: Week; date: string; record?: DoRecord; pressedStart?: number };
+type FormProps = { me: Me; categories: Category[]; week: Week; date: string; record?: DoRecord; pressedStart?: number };
 type Area = Pick<DoRecord, 'kind' | 'categoryId'>;
 const keyOf = ({ kind, categoryId }: Area) => `${kind}:${categoryId ?? ''}`;
 
@@ -47,7 +47,7 @@ function RecordForm({ me, categories, week, date, record, pressedStart }: FormPr
   const { busy, error, submit } = useSubmit();
   const day = planDay(week, me, date);
   const [title, setTitle] = useState(record?.title ?? '');
-  const [area, setArea] = useState<Area | null>(record ?? null);
+  const [area, setArea] = useState<Area | null>(record ? { kind: record.kind, categoryId: record.categoryId } : null);
   const [time, setTime] = useState<TimeRange>(() => {
     if (record) {
       return rangeOf(record);
@@ -87,23 +87,19 @@ function RecordForm({ me, categories, week, date, record, pressedStart }: FormPr
       }
     }
   };
-  const finish = (action: () => Promise<unknown>) =>
+  const finish = (action: () => unknown) =>
     submit(async () => {
-      await action();
+      action();
       goBack();
       await refreshPlan();
     });
   const save = () =>
-    finish(() =>
-      api(record ? 'PUT' : 'POST', record ? `/api/do-records/${record.id}` : '/api/do-records', {
-        title,
-        kind: area?.kind,
-        categoryId: area?.categoryId ?? null,
-        date,
-        startMinute: time.start,
-        endMinute: time.end,
-      }),
-    );
+    finish(() => {
+      if (area) {
+        const input = { title, ...area, date, time };
+        return record ? store().changeRecord(record.id, input) : store().addRecord(input);
+      }
+    });
 
   return (
     <FormScreen
@@ -119,7 +115,7 @@ function RecordForm({ me, categories, week, date, record, pressedStart }: FormPr
               kind="plain"
               label="기록 삭제"
               disabled={busy}
-              onPress={() => finish(() => api('DELETE', `/api/do-records/${record.id}`))}
+              onPress={() => finish(() => store().removeRecord(record.id))}
             />
           ) : null}
         </>

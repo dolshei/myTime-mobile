@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import type { StepProps } from '@/components/plan/step-props';
 import { Button } from '@/components/button';
 import { CategoryChoices } from '@/components/category-choices';
 import { ErrorText } from '@/components/error-text';
+import type { StepProps } from '@/components/plan/step-props';
 import { TextField } from '@/components/text-field';
 import { TodoList } from '@/components/todo-list';
-import { api } from '@/lib/api';
+import { store } from '@/data/store';
 import { useRefreshPlan } from '@/lib/queries';
 import { useSubmit } from '@/lib/use-submit';
 import { formatDuration } from '@/lib/week';
@@ -25,7 +25,7 @@ export function StepTodos({ week, categories }: StepProps) {
         return;
       }
       const body = { title, categoryId, important: false, targetCount: 1, estimatedMinutes: null };
-      await api('POST', `/api/todos?week=${week.startDate}`, body);
+      store().addTodo(week.startDate, body);
       setTitle('');
       await refreshPlan();
     });

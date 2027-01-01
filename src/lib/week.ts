@@ -1,6 +1,6 @@
 import { MINUTES_PER_DAY, type TimeRange } from '@/lib/planner-day';
 
-/** 날짜는 YYYY-MM-DD 문자열로 다룬다. 요일은 서버와 같이 1=월요일, 7=일요일이다. */
+/** 날짜는 YYYY-MM-DD 문자열로 다룬다. 요일은 1=월요일, 7=일요일이다. */
 export const DAY_NAMES = ['월', '화', '수', '목', '금', '토', '일'];
 export const dayName = (day: number) => DAY_NAMES[day - 1];
 
@@ -14,6 +14,8 @@ export function addDays(date: string, days: number): string {
   next.setUTCDate(next.getUTCDate() + days);
   return next.toISOString().slice(0, 10);
 }
+
+export const daysBetween = (from: string, to: string) => Math.round((parse(to).getTime() - parse(from).getTime()) / 86_400_000);
 
 export function dayOfWeek(date: string): number {
   return parse(date).getUTCDay() || 7;
@@ -97,3 +99,17 @@ export function formatDays(days: number[]): string {
     ? `${dayName(sorted[0])}~${dayName(sorted[sorted.length - 1])}`
     : sorted.map(dayName).join('·');
 }
+
+const pad = (value: number) => String(value).padStart(2, '0');
+
+/** 저장한 시각을 이 휴대폰의 시각으로 보여준다. */
+export function formatDateTime(iso: string): string {
+  const at = new Date(iso);
+  const hour = at.getHours();
+  const clock = `${hour < 12 ? '오전' : '오후'} ${hour % 12 || 12}:${pad(at.getMinutes())}`;
+  return `${at.getFullYear()}년 ${at.getMonth() + 1}월 ${at.getDate()}일 ${clock}`;
+}
+
+/** 파일 이름에 쓰는 시각. 20270101-0930 */
+export const stamp = (at: Date) =>
+  `${at.getFullYear()}${pad(at.getMonth() + 1)}${pad(at.getDate())}-${pad(at.getHours())}${pad(at.getMinutes())}`;

@@ -6,7 +6,7 @@ import { LoadState } from '@/components/load-state';
 import { MonthReport } from '@/components/report/month-report';
 import { WeekReport } from '@/components/report/week-report';
 import { Screen } from '@/components/screen';
-import type { Category, Member } from '@/lib/api';
+import type { Category, Me } from '@/lib/plan';
 import { offsetOf, plannerDateOf } from '@/lib/planner-day';
 import { useCategories, useMe, useMonth, usePlan } from '@/lib/queries';
 import type { Now } from '@/lib/report';
@@ -34,7 +34,7 @@ export default function ReportScreen() {
   return view === 'month' ? <Monthly {...props} /> : <Weekly {...props} />;
 }
 
-type Props = { me: Member; categories: Category[]; now: Now };
+type Props = { me: Me; categories: Category[]; now: Now };
 
 function Weekly({ me, now }: Props) {
   const params = useLocalSearchParams<{ week?: string }>();

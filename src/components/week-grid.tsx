@@ -2,8 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { recordColor, todoColor } from '@/components/category-choices';
 import { colors } from '@/constants/theme';
-import type { Category } from '@/lib/api';
-import { visibleRange, type DayPlan, type Sleep, type Todo } from '@/lib/plan';
+import { visibleRange, type Category, type DayPlan, type Sleep, type Todo } from '@/lib/plan';
 import { formatTime, fromOffset } from '@/lib/planner-day';
 import { dayName, dayOfMonth, dayOfWeek, formatDuration } from '@/lib/week';
 

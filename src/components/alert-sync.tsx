@@ -3,15 +3,15 @@ import { useEffect } from 'react';
 
 import { useAlertPermission } from '@/lib/alert-permission';
 import { planAlerts } from '@/lib/alerts';
-import type { Member } from '@/lib/api';
 import { useDeviceSettings } from '@/lib/device-settings';
 import { scheduleAlerts, useOpenedAlert } from '@/lib/notifications';
+import type { Me } from '@/lib/plan';
 import { plannerDateOf } from '@/lib/planner-day';
 import { useWeek } from '@/lib/queries';
 import { addDays, weekStartOf } from '@/lib/week';
 
 /** 계획, 설정, 알림 허용 상태가 바뀔 때마다 알림을 다시 예약하고, 누른 알림의 화면을 연다. */
-export function AlertSync({ me }: { me: Member }) {
+export function AlertSync({ me }: { me: Me }) {
   const today = plannerDateOf(new Date());
   const start = weekStartOf(today, me.weekStartDay);
   const current = useWeek(start).data;

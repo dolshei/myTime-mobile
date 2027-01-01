@@ -10,13 +10,12 @@ import { reportStyles, CategoryTag } from '@/components/report/shared';
 import { Section } from '@/components/section';
 import { WeekGrid } from '@/components/week-grid';
 import { colors } from '@/constants/theme';
-import type { Category, Member } from '@/lib/api';
-import { planWeek, type Week } from '@/lib/plan';
+import { planWeek, type Category, type Me, type Week } from '@/lib/plan';
 import { formatTime } from '@/lib/planner-day';
 import { categoryTimes, countStatus, summarize, type Now } from '@/lib/report';
 import { addDays, dayName, dayOfWeek, formatDuration } from '@/lib/week';
 
-type Props = { me: Member; categories: Category[]; week: Week; now: Now };
+type Props = { me: Me; categories: Category[]; week: Week; now: Now };
 
 /** STEP 5. 한 주의 PLAN과 DO를 비교한다. */
 export function WeekReport({ me, categories, week, now }: Props) {

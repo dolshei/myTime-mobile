@@ -11,7 +11,7 @@ import { LoadState } from '@/components/load-state';
 import { ReflectionField } from '@/components/reflection-field';
 import { Screen } from '@/components/screen';
 import { colors } from '@/constants/theme';
-import { api } from '@/lib/api';
+import { store } from '@/data/store';
 import { planDay } from '@/lib/plan';
 import { formatPlannerDate, plannerDateOf } from '@/lib/planner-day';
 import { useMark, useMe, usePlan, useRefreshPlan } from '@/lib/queries';
@@ -26,7 +26,7 @@ export default function TodayScreen() {
   const date = params.date ?? today;
   const start = me.data && weekStartOf(date, me.data.weekStartDay);
   const { data, error, retry } = usePlan(start);
-  const mark = useMark(start);
+  const mark = useMark();
   const refreshPlan = useRefreshPlan();
   const { busy, error: fillError, submit } = useSubmit();
   const [notice, setNotice] = useState<string | null>(null);
@@ -40,7 +40,7 @@ export default function TodayScreen() {
   const fill = () =>
     submit(async () => {
       setNotice(null);
-      const { count } = await api<{ count: number }>('POST', `/api/do-records/fill?date=${date}`);
+      const count = store().fillRecords(date);
       await refreshPlan();
       setNotice(count ? `끝난 계획 ${count}개를 실제 시간으로 옮겼어요.` : '옮길 계획이 없어요. 이미 끝났고 아직 기록하지 않은 계획만 옮겨요.');
     });

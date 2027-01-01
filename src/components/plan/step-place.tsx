@@ -2,14 +2,14 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { StepProps } from '@/components/plan/step-props';
 import { Button } from '@/components/button';
 import { categoryColor } from '@/components/category-choices';
 import { Choices } from '@/components/choice';
 import { DayTimeline } from '@/components/day-timeline';
 import { ErrorText } from '@/components/error-text';
+import type { StepProps } from '@/components/plan/step-props';
 import { colors, radius } from '@/constants/theme';
-import { api } from '@/lib/api';
+import { store } from '@/data/store';
 import { minutesFor, planDay, remaining, unplacedTodos } from '@/lib/plan';
 import { formatPlannerDate, type TimeRange } from '@/lib/planner-day';
 import { useRefreshPlan } from '@/lib/queries';
@@ -29,12 +29,8 @@ export function StepPlace({ me, week, categories, today }: StepProps) {
 
   const place = (slot: TimeRange) =>
     submit(async () => {
-      await api('POST', '/api/plan-blocks', {
-        todoId: selected.id,
-        date,
-        startMinute: slot.start,
-        endMinute: Math.min(slot.end, slot.start + minutesFor(selected)),
-      });
+      const end = Math.min(slot.end, slot.start + minutesFor(selected));
+      store().place(selected.id, date, { start: slot.start, end });
       await refreshPlan();
     });
 

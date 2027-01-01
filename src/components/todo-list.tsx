@@ -3,8 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Star } from '@/components/star';
 import { colors } from '@/constants/theme';
-import { api, type Category } from '@/lib/api';
-import type { Todo } from '@/lib/plan';
+import { store } from '@/data/store';
+import type { Category, Todo } from '@/lib/plan';
 import { useRefreshPlan } from '@/lib/queries';
 
 type Props = {
@@ -25,7 +25,7 @@ export function TodoList({ todos, categories, week, detail, busy, submit }: Prop
 
   async function toggleImportant(todo: Todo) {
     const { title, categoryId, important, targetCount, estimatedMinutes } = todo;
-    await api('PUT', `/api/todos/${todo.id}`, { title, categoryId, important: !important, targetCount, estimatedMinutes });
+    store().changeTodo(todo.id, { title, categoryId, important: !important, targetCount, estimatedMinutes });
     await refreshPlan();
   }
 

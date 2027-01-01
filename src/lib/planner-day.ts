@@ -1,6 +1,6 @@
 /**
  * MyTime의 하루는 새벽 3시에 시작한다. 시각은 '플래너 날짜'와
- * 그날 새벽 3시부터 지난 분(offset)으로 다룬다. 서버의 PlannerDay와 같은 규칙이다.
+ * 그날 새벽 3시부터 지난 분(offset)으로 다룬다.
  */
 export const DAY_START_HOUR = 3;
 export const MINUTES_PER_DAY = 24 * 60;

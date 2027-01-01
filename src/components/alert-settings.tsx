@@ -5,13 +5,13 @@ import { Section } from '@/components/section';
 import { colors } from '@/constants/theme';
 import { useAlertPermission } from '@/lib/alert-permission';
 import { dailyRecordOffset } from '@/lib/alerts';
-import type { Member } from '@/lib/api';
 import { useDeviceSettings, type AlertKind } from '@/lib/device-settings';
+import type { Me } from '@/lib/plan';
 import { formatTime } from '@/lib/planner-day';
 import { DAY_NAMES } from '@/lib/week';
 
 /** 알림을 종류별로 켜고 끈다. 휴대폰마다 따로 저장한다. */
-export function AlertSettings({ me }: { me: Member }) {
+export function AlertSettings({ me }: { me: Me }) {
   const { settings, change } = useDeviceSettings();
   const { permission, ask } = useAlertPermission();
   if (!settings || !permission) {
