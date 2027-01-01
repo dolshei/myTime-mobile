@@ -1,6 +1,7 @@
 import { SymbolView } from 'expo-symbols';
 import { useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, useWindowDimensions } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, spacing } from '@/constants/theme';
@@ -22,7 +23,7 @@ export function FormScreen({ title, description, onBack, top, children, footer }
     <SafeAreaView style={styles.safe} onLayout={({ nativeEvent }) => setHeight(nativeEvent.layout.height)}>
       <KeyboardAvoidingView
         style={styles.fill}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding"
         // iOS의 모달은 화면 위쪽에 틈을 두고 뜨므로, 그만큼 더해야 아래 버튼이 키보드에 가려지지 않는다.
         keyboardVerticalOffset={window.height - height}>
         <View style={styles.bar}>

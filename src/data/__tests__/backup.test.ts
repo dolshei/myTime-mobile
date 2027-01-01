@@ -25,6 +25,8 @@ test('백업을 다른 휴대폰에서 복원하면 모두 같아진다', () => 
   const text = from.createBackup();
   const to = newStore();
   expect(to.readBackup(text)).toEqual({ createdAt: now().toISOString(), todos: 1, fixed: 3, records: 2, reflections: 1 });
+  // 내용만 볼 때는 아직 아무것도 바꾸지 않는다.
+  expect(week(to).todos).toHaveLength(0);
   to.restoreBackup(text);
   expect(week(to)).toEqual(week(from));
   expect(to.me()).toEqual(from.me());
@@ -68,6 +70,7 @@ test.each(edits)('%s은 거부하고 지금 데이터를 지킨다', (_name, edi
   const before = week(store);
   const backup = JSON.parse(store.createBackup());
   edit(backup);
+  expect(() => store.readBackup(JSON.stringify(backup))).toThrow(expect.objectContaining({ code: 'BACKUP_BROKEN' }));
   expect(() => store.restoreBackup(JSON.stringify(backup))).toThrow(expect.objectContaining({ code: 'BACKUP_BROKEN' }));
   expect(week(store)).toEqual(before);
   expect(store.undoableAt()).toBeNull();

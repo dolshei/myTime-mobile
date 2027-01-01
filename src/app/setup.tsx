@@ -19,7 +19,7 @@ import { useCategories, useMe, useRefreshPlan } from '@/lib/queries';
 import { useSubmit } from '@/lib/use-submit';
 import { DAY_NAMES } from '@/lib/week';
 
-/** 처음 한 번은 가입 직후에, 그 뒤로는 설정에서 연다. */
+/** 처음 한 번은 앱을 처음 열 때, 그 뒤로는 설정에서 연다. */
 export default function SetupScreen() {
   const me = useMe();
   const categories = useCategories();
@@ -66,7 +66,9 @@ function SetupForm({ me, categories }: { me: Me; categories: Category[] }) {
               submit(async () => {
                 await save({ sleep, weekStartDay });
                 if (first) {
-                  router.replace('/plan/1');
+                  // 탭 화면을 먼저 깔아 두어야 계획을 완성한 뒤 계획 단계들이 남지 않는다.
+                  router.replace('/');
+                  router.push('/plan/1');
                 } else {
                   goBack();
                 }

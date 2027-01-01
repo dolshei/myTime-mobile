@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { AppState, Platform } from 'react-native';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -21,19 +22,21 @@ export default function RootLayout() {
   }, []);
   return (
     <QueryClientProvider client={queryClient}>
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="settings" />
-        <Stack.Screen name="backup" />
-        <Stack.Screen name="setup" />
-        <Stack.Screen name="plan/[step]" />
-        <Stack.Screen name="todo" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="fixed" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="calendar" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="record" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="block" options={{ presentation: 'modal' }} />
-      </Stack>
+      <KeyboardProvider>
+        <StatusBar style="dark" />
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="settings" />
+          <Stack.Screen name="backup" />
+          <Stack.Screen name="setup" />
+          <Stack.Screen name="plan/[step]" />
+          <Stack.Screen name="todo" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="fixed" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="calendar" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="record" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="block" options={{ presentation: 'modal' }} />
+        </Stack>
+      </KeyboardProvider>
     </QueryClientProvider>
   );
 }
