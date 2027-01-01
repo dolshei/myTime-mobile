@@ -1,5 +1,5 @@
 import { toDate } from '@/lib/alerts';
-import { ApiError } from '@/lib/api';
+import { AppError } from '@/lib/app-error';
 import { calendarToken, renewCalendarToken } from '@/lib/google-account';
 import type { Fixed } from '@/lib/plan';
 import { MINUTES_PER_DAY, MINUTE_STEP, plannerDateOf, type TimeRange } from '@/lib/planner-day';
@@ -29,7 +29,7 @@ async function get<T>(path: string, params: Record<string, string>): Promise<T[]
   let renewed = false;
   for (;;) {
     if (!token) {
-      throw new ApiError(401, 'CALENDAR_DISCONNECTED', 'Google 계정을 다시 연결해 주세요.');
+      throw new AppError('CALENDAR_DISCONNECTED', 'Google 계정을 다시 연결해 주세요.');
     }
     const query = Object.entries({ ...params, ...(pageToken ? { pageToken } : {}) })
       .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
@@ -42,7 +42,7 @@ async function get<T>(path: string, params: Record<string, string>): Promise<T[]
       response = await fetch(`${API}${path}?${query}`, { headers: { Authorization: `Bearer ${token}` }, signal: abort.signal });
       page = response.ok ? await response.json() : {};
     } catch {
-      throw new ApiError(0, 'NETWORK', 'Google 캘린더에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.');
+      throw new AppError('NETWORK', 'Google 캘린더에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.');
     } finally {
       clearTimeout(timer);
     }
@@ -52,7 +52,7 @@ async function get<T>(path: string, params: Record<string, string>): Promise<T[]
       continue;
     }
     if (!response.ok) {
-      throw new ApiError(response.status, 'CALENDAR', 'Google 캘린더를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
+      throw new AppError('CALENDAR', 'Google 캘린더를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
     }
     items.push(...(page.items ?? []));
     pageToken = page.nextPageToken;

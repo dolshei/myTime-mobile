@@ -12,8 +12,9 @@ import { LoadState } from '@/components/load-state';
 import { Section } from '@/components/section';
 import { TimeRangePicker } from '@/components/time-range-picker';
 import { colors, radius } from '@/constants/theme';
-import { api, type Category, type Member } from '@/lib/api';
+import { store } from '@/data/store';
 import { goBack } from '@/lib/navigation';
+import type { Category, Me } from '@/lib/plan';
 import { useCategories, useMe, useRefreshPlan } from '@/lib/queries';
 import { useSubmit } from '@/lib/use-submit';
 import { DAY_NAMES } from '@/lib/week';
@@ -29,7 +30,7 @@ export default function SetupScreen() {
   return <SetupForm me={me.data} categories={categories.data} />;
 }
 
-function SetupForm({ me, categories }: { me: Member; categories: Category[] }) {
+function SetupForm({ me, categories }: { me: Me; categories: Category[] }) {
   const queryClient = useQueryClient();
   const refreshPlan = useRefreshPlan();
   const { busy, error, submit } = useSubmit();
@@ -39,12 +40,12 @@ function SetupForm({ me, categories }: { me: Member; categories: Category[] }) {
   const [weekStartDay, setWeekStartDay] = useState(me.weekStartDay);
 
   async function save(values: { sleep: typeof sleep; weekStartDay: number }) {
-    const saved = await api<Member>('PUT', '/api/me/settings', {
+    store().changeSettings({
       sleepStartMinute: values.sleep.start,
       sleepEndMinute: values.sleep.end,
       weekStartDay: values.weekStartDay,
     });
-    queryClient.setQueryData(['me'], saved);
+    queryClient.setQueryData(['me'], store().me());
     await refreshPlan();
   }
 
@@ -73,17 +74,20 @@ function SetupForm({ me, categories }: { me: Member; categories: Category[] }) {
             }
           />
           {first ? (
-            <Button
-              kind="plain"
-              label="기본값으로 건너뛰기"
-              disabled={busy}
-              onPress={() =>
-                submit(async () => {
-                  await save({ sleep: { start: me.sleepStartMinute, end: me.sleepEndMinute }, weekStartDay: me.weekStartDay });
-                  router.replace('/');
-                })
-              }
-            />
+            <>
+              <Button kind="secondary" label="백업 파일에서 복원하기" disabled={busy} onPress={() => router.push('/backup')} />
+              <Button
+                kind="plain"
+                label="기본값으로 건너뛰기"
+                disabled={busy}
+                onPress={() =>
+                  submit(async () => {
+                    await save({ sleep: { start: me.sleepStartMinute, end: me.sleepEndMinute }, weekStartDay: me.weekStartDay });
+                    router.replace('/');
+                  })
+                }
+              />
+            </>
           ) : null}
         </>
       }>

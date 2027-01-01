@@ -11,9 +11,9 @@ import { FormScreen } from '@/components/form-screen';
 import { LoadState } from '@/components/load-state';
 import { Section } from '@/components/section';
 import { TextField } from '@/components/text-field';
-import { api, type Category } from '@/lib/api';
+import { store } from '@/data/store';
 import { goBack } from '@/lib/navigation';
-import { remaining, type Todo } from '@/lib/plan';
+import { remaining, type Category, type Todo } from '@/lib/plan';
 import { usePlan, useRefreshPlan } from '@/lib/queries';
 import { useSubmit } from '@/lib/use-submit';
 
@@ -39,9 +39,9 @@ function TodoForm({ week, todo, categories }: { week: string; todo?: Todo; categ
 
   const [editingCategory, setEditingCategory] = useState(false);
 
-  const finish = (action: () => Promise<unknown>) =>
+  const finish = (action: () => unknown) =>
     submit(async () => {
-      await action();
+      action();
       goBack();
       await refreshPlan();
     });
@@ -59,7 +59,7 @@ function TodoForm({ week, todo, categories }: { week: string; todo?: Todo; categ
             busy={busy}
             disabled={!title.trim() || estimatedMinutes === 0 || editingCategory}
             onPress={() =>
-              finish(() => (todo ? api('PUT', `/api/todos/${todo.id}`, body) : api('POST', `/api/todos?week=${week}`, body)))
+              finish(() => (todo ? store().changeTodo(todo.id, body) : store().addTodo(week, body)))
             }
           />
         </>
@@ -96,14 +96,14 @@ function TodoForm({ week, todo, categories }: { week: string; todo?: Todo; categ
               kind="secondary"
               label={todo.placedCount ? `남은 ${remaining(todo)}번을 다음 주로 미루기` : '다음 주로 미루기'}
               disabled={busy}
-              onPress={() => finish(() => api('POST', `/api/todos/${todo.id}/defer`))}
+              onPress={() => finish(() => store().deferTodo(todo.id))}
             />
           ) : null}
           <Button
             kind="plain"
             label="할 일 삭제"
             disabled={busy}
-            onPress={() => finish(() => api('DELETE', `/api/todos/${todo.id}`))}
+            onPress={() => finish(() => store().removeTodo(todo.id))}
           />
           {todo.placedCount ? <Text style={styles.note}>삭제하면 배치한 시간 {todo.placedCount}개도 함께 지워져요.</Text> : null}
         </View>

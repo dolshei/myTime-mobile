@@ -1,7 +1,6 @@
 import { Choices } from '@/components/choice';
 import { colors } from '@/constants/theme';
-import type { Category } from '@/lib/api';
-import type { DoRecord, Todo } from '@/lib/plan';
+import type { Category, DoRecord, Todo } from '@/lib/plan';
 
 type Props = { categories: Category[]; value: number | null; onChange: (id: number | null) => void };
 

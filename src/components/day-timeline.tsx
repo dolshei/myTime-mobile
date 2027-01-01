@@ -2,8 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { todoColor } from '@/components/category-choices';
 import { colors, radius } from '@/constants/theme';
-import type { Category } from '@/lib/api';
-import type { Block, DayPlan, Todo } from '@/lib/plan';
+import type { Block, Category, DayPlan, Todo } from '@/lib/plan';
 import { formatTime, type TimeRange } from '@/lib/planner-day';
 import { formatDuration } from '@/lib/week';
 

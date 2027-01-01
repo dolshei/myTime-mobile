@@ -7,12 +7,11 @@ import { EmptyState } from '@/components/empty-state';
 import { CategoryTag, reportStyles, Tag } from '@/components/report/shared';
 import { Section } from '@/components/section';
 import { colors } from '@/constants/theme';
-import type { Category, Member } from '@/lib/api';
-import type { Period } from '@/lib/plan';
+import type { Category, Me, Period } from '@/lib/plan';
 import { categoryTimes, DAY_PARTS, goalRates, leakHeat, planDays, summarize, weeklyRates, type Now } from '@/lib/report';
 import { DAY_NAMES, dayOfMonth, formatDuration, monthDates, monthOf } from '@/lib/week';
 
-type Props = { me: Member; categories: Category[]; month: Period; previous: Period; now: Now };
+type Props = { me: Me; categories: Category[]; month: Period; previous: Period; now: Now };
 
 export function MonthReport({ me, categories, month, previous, now }: Props) {
   if (!month.records.length && !month.blocks.length) {

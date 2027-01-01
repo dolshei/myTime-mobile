@@ -1,19 +1,20 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
-import { api, errorMessage, type Category, type Member } from '@/lib/api';
-import { nextStatus, type Block, type Fixed, type Period, type Status, type Week } from '@/lib/plan';
+import { store } from '@/data/store';
+import { errorMessage } from '@/lib/app-error';
+import { nextStatus, type Block, type Fixed, type Status } from '@/lib/plan';
+import { addDays, addMonths } from '@/lib/week';
 
-export const useMe = () => useQuery({ queryKey: ['me'], queryFn: () => api<Member>('GET', '/api/me') });
+export const useMe = () => useQuery({ queryKey: ['me'], queryFn: () => store().me() });
 
-export const useCategories = () =>
-  useQuery({ queryKey: ['categories'], queryFn: () => api<Category[]>('GET', '/api/categories') });
+export const useCategories = () => useQuery({ queryKey: ['categories'], queryFn: () => store().categories() });
 
 export const useWeek = (start: string | undefined) =>
-  useQuery({ queryKey: ['week', start], queryFn: () => api<Week>('GET', `/api/weeks/${start}`), enabled: !!start });
+  useQuery({ queryKey: ['week', start], queryFn: () => store().period(start!, addDays(start!, 6)), enabled: !!start });
 
 export const useMonth = (month: string) =>
-  useQuery({ queryKey: ['month', month], queryFn: () => api<Period>('GET', `/api/months/${month}`) });
+  useQuery({ queryKey: ['month', month], queryFn: () => store().period(`${month}-01`, addDays(`${addMonths(month, 1)}-01`, -1)) });
 
 /** 주간 계획 화면에 필요한 데이터를 한꺼번에 불러온다. */
 export function usePlan(start: string | undefined) {
@@ -41,43 +42,25 @@ export function useRefreshPlan() {
     ]);
 }
 
-/** 완료 표시를 화면에 먼저 반영하고, 빠르게 여러 번 눌러도 누른 순서대로 저장한다. */
-export function useMark(start: string | undefined) {
-  const queryClient = useQueryClient();
+/** PLAN을 누를 때마다 완료 표시를 바꾼다. */
+export function useMark() {
   const refreshPlan = useRefreshPlan();
-  const queue = useRef<Promise<unknown>>(Promise.resolve());
-  const pending = useRef(0);
   const [error, setError] = useState<string | null>(null);
 
-  function save(path: string, status: Status, update: (week: Week) => Week) {
-    setError(null);
-    queryClient.cancelQueries({ queryKey: ['week', start] });
-    queryClient.setQueryData<Week>(['week', start], (week) => week && update(week));
-    pending.current += 1;
-    queue.current = queue.current
-      .then(() => api('PUT', path, { status }))
-      .catch((e) => setError(errorMessage(e)))
-      .then(() => {
-        pending.current -= 1;
-        return pending.current ? undefined : refreshPlan();
-      });
+  function save(action: () => void) {
+    try {
+      action();
+      setError(null);
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+    void refreshPlan();
   }
 
   return {
     error,
-    markBlock(block: Block) {
-      const status = nextStatus(block.status);
-      save(`/api/plan-blocks/${block.id}/status`, status, (week) => ({
-        ...week,
-        blocks: week.blocks.map((item) => (item.id === block.id ? { ...item, status } : item)),
-      }));
-    },
-    markFixed(fixed: Fixed, date: string, current: Status) {
-      const status = nextStatus(current);
-      save(`/api/fixed-schedules/${fixed.id}/checks/${date}`, status, (week) => ({
-        ...week,
-        checks: [...week.checks.filter((c) => c.fixedId !== fixed.id || c.date !== date), { fixedId: fixed.id, date, status }],
-      }));
-    },
+    markBlock: (block: Block) => save(() => store().markBlock(block.id, nextStatus(block.status))),
+    markFixed: (fixed: Fixed, date: string, current: Status) =>
+      save(() => store().markFixed(fixed.id, date, nextStatus(current))),
   };
 }

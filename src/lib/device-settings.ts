@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { deviceStore } from '@/lib/token-store';
+import { store } from '@/data/store';
 
 export type AlertKind = 'planStart' | 'dailyRecord' | 'weeklyPlan';
 export type DeviceSettings = {
@@ -14,26 +14,23 @@ const defaults: DeviceSettings = {
   calendarIds: null,
 };
 
-async function read(): Promise<DeviceSettings> {
-  try {
-    const saved = JSON.parse((await deviceStore.read()) ?? '{}') as Partial<DeviceSettings>;
-    return { ...defaults, ...saved, alerts: { ...defaults.alerts, ...saved.alerts } };
-  } catch {
-    return defaults;
-  }
+const KEY = 'preferences';
+
+function read(): DeviceSettings {
+  const saved = JSON.parse(store().readDevice(KEY) ?? '{}') as Partial<DeviceSettings>;
+  return { ...defaults, ...saved, alerts: { ...defaults.alerts, ...saved.alerts } };
 }
 
-const KEY = ['device'];
-
+/** 알림과 캘린더처럼 휴대폰마다 다른 설정. 백업에는 넣지 않는다. */
 export function useDeviceSettings() {
   const queryClient = useQueryClient();
-  const { data } = useQuery({ queryKey: KEY, queryFn: read, networkMode: 'always' });
+  const { data } = useQuery({ queryKey: ['device'], queryFn: read });
   return {
     settings: data,
-    async change(part: Partial<DeviceSettings>) {
-      const next = { ...(queryClient.getQueryData<DeviceSettings>(KEY) ?? (await read())), ...part };
-      queryClient.setQueryData(KEY, next);
-      await deviceStore.write(JSON.stringify(next));
+    change(part: Partial<DeviceSettings>) {
+      const next = { ...read(), ...part };
+      store().writeDevice(KEY, JSON.stringify(next));
+      queryClient.setQueryData(['device'], next);
     },
   };
 }

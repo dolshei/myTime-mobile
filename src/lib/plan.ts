@@ -1,6 +1,10 @@
 import { MINUTES_PER_DAY, MINUTE_STEP, type TimeRange } from '@/lib/planner-day';
 import { dayOfWeek, freeRanges, sleepRanges, totalMinutes, weekDates } from '@/lib/week';
 
+export type Category = { id: number; name: string; color: string };
+export type Sleep = { sleepStartMinute: number; sleepEndMinute: number };
+/** onboarded는 처음 설정을 마쳤거나 건너뛰었는지를 뜻한다. */
+export type Me = Sleep & { weekStartDay: number; onboarded: boolean };
 export type Todo = {
   id: number;
   title: string;
@@ -58,7 +62,6 @@ export type Period = {
   reflections: Reflection[];
 };
 export type Week = Period;
-export type Sleep = { sleepStartMinute: number; sleepEndMinute: number };
 
 export type DayPlan = {
   date: string;
@@ -80,7 +83,7 @@ export const rangeOf = (item: { startMinute: number; endMinute: number }): TimeR
   end: item.endMinute,
 });
 
-export function isOn(item: Fixed, date: string): boolean {
+export function isOn(item: Pick<Fixed, 'date' | 'dayOfWeek' | 'validFrom' | 'validUntil'>, date: string): boolean {
   return item.date
     ? item.date === date
     : item.dayOfWeek === dayOfWeek(date) &&

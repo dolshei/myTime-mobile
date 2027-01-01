@@ -7,7 +7,8 @@ import { Choices } from '@/components/choice';
 import { ErrorText } from '@/components/error-text';
 import { TextField } from '@/components/text-field';
 import { categoryPalette, colors, radius, spacing } from '@/constants/theme';
-import { api, type Category } from '@/lib/api';
+import { store } from '@/data/store';
+import type { Category } from '@/lib/plan';
 import { useRefreshPlan } from '@/lib/queries';
 import { useSubmit } from '@/lib/use-submit';
 
@@ -34,9 +35,9 @@ export function CategoryEditor({ categories, pick }: Props) {
 
   const picked = categories.find((category) => category.id === pick?.value);
 
-  function finish(action: () => Promise<unknown>) {
+  function finish(action: () => void) {
     return submit(async () => {
-      await action();
+      action();
       await queryClient.invalidateQueries({ queryKey: ['categories'] });
       await refreshPlan();
       edit(null);
@@ -44,11 +45,13 @@ export function CategoryEditor({ categories, pick }: Props) {
   }
 
   function save({ id, name, color }: Draft) {
-    return finish(async () => {
-      const saved = id
-        ? await api<Category>('PUT', `/api/categories/${id}`, { name, color })
-        : await api<Category>('POST', '/api/categories', { name, color });
-      pick?.onChange(saved.id);
+    return finish(() => {
+      if (id) {
+        store().changeCategory(id, name, color);
+      } else {
+        const added = store().addCategory(name, color);
+        pick?.onChange(added);
+      }
     });
   }
 
@@ -117,8 +120,8 @@ export function CategoryEditor({ categories, pick }: Props) {
               label="영역 삭제(할 일은 남아요)"
               disabled={busy}
               onPress={() =>
-                finish(async () => {
-                  await api('DELETE', `/api/categories/${draft.id}`);
+                finish(() => {
+                  store().removeCategory(draft.id!);
                   pick?.onChange(null);
                 })
               }

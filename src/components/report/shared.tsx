@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { categoryColor } from '@/components/category-choices';
 import { colors } from '@/constants/theme';
-import type { Category } from '@/lib/api';
+import type { Category } from '@/lib/plan';
 
 export function CategoryTag({ categories, id }: { categories: Category[]; id: number | null }) {
   return (

@@ -5,13 +5,13 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 
-import { AuthProvider, useAuth } from '@/lib/auth';
-
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [queryClient] = useState(() => new QueryClient());
-  // 앱으로 돌아오면 다른 기기에서 바꾼 계획을 다시 불러온다. 웹은 라이브러리가 스스로 한다.
+  // 데이터가 휴대폰에 있으므로 인터넷이 끊겨도 읽는다.
+  const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { networkMode: 'always' } } }));
+  useEffect(() => SplashScreen.hide(), []);
+  // 휴대폰 설정을 바꾸고 돌아오면 알림 허용 상태를 다시 확인한다. 웹은 라이브러리가 스스로 한다.
   useEffect(() => {
     if (Platform.OS === 'web') {
       return;
@@ -21,31 +21,11 @@ export default function RootLayout() {
   }, []);
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <StatusBar style="dark" />
-        <Screens />
-      </AuthProvider>
-    </QueryClientProvider>
-  );
-}
-
-/** 저장된 로그인을 확인할 때까지 시작 화면을 유지해 로그인 화면이 잠깐 보이는 것을 막는다. */
-function Screens() {
-  const { status } = useAuth();
-  useEffect(() => {
-    if (status !== 'loading') {
-      SplashScreen.hide();
-    }
-  }, [status]);
-  if (status === 'loading') {
-    return null;
-  }
-  return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={status === 'signedIn'}>
+      <StatusBar style="dark" />
+      <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="settings" />
-        <Stack.Screen name="login-methods" />
+        <Stack.Screen name="backup" />
         <Stack.Screen name="setup" />
         <Stack.Screen name="plan/[step]" />
         <Stack.Screen name="todo" options={{ presentation: 'modal' }} />
@@ -53,10 +33,7 @@ function Screens() {
         <Stack.Screen name="calendar" options={{ presentation: 'modal' }} />
         <Stack.Screen name="record" options={{ presentation: 'modal' }} />
         <Stack.Screen name="block" options={{ presentation: 'modal' }} />
-      </Stack.Protected>
-      <Stack.Protected guard={status === 'signedOut'}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
-    </Stack>
+      </Stack>
+    </QueryClientProvider>
   );
 }

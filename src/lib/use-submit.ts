@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { errorMessage } from '@/lib/api';
+import { errorMessage } from '@/lib/app-error';
 
 /** 버튼 하나로 보내는 요청의 진행 상태와 오류 문구를 다룬다. */
 export function useSubmit() {
