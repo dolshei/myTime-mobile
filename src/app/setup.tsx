@@ -66,7 +66,9 @@ function SetupForm({ me, categories }: { me: Me; categories: Category[] }) {
               submit(async () => {
                 await save({ sleep, weekStartDay });
                 if (first) {
-                  router.replace('/plan/1');
+                  // 탭 화면을 먼저 깔아 두어야 계획을 완성한 뒤 계획 단계들이 남지 않는다.
+                  router.replace('/');
+                  router.push('/plan/1');
                 } else {
                   goBack();
                 }
